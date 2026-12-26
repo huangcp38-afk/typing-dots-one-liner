@@ -1,20 +1,28 @@
-"""Typing dots, then nothing: one thought, one personal detail."""
-import os
-from pathlib import Path
+"""Emit the typing-dots one-liner for the make.fun entry.
 
-LINE = (
-    "Three dots for two minutes, then nothing — she's either drafting "
+The program is deliberately tiny: one sentence, one output file.
+"""
+
+import os
+
+SENTENCE = (
+    "Two minutes of typing dots, then silence — she's either drafting "
     "our breakup or asleep in my hoodie, phone on her face again."
 )
+MAX_CHARS = 140
 
-assert len(LINE) <= 140, len(LINE)
+
+def destination() -> str:
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    return os.path.join(folder, "entry.txt")
 
 
-def main() -> None:
-    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "entry.txt").write_text(LINE, encoding="utf-8")
+def emit() -> None:
+    assert len(SENTENCE) <= MAX_CHARS, len(SENTENCE)
+    with open(destination(), "w", encoding="utf-8") as handle:
+        handle.write(SENTENCE)
 
 
 if __name__ == "__main__":
-    main()
+    emit()
